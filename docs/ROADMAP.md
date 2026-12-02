@@ -15,10 +15,13 @@ unreleased one.
 - [x] Sandbox app that boots the engine, runs simulated frames, and
       self-checks math
 
-## M1 — First pixels
+## M1 — First pixels (current)
 
-- [ ] GLFW window backend (auto-detected, optional)
-- [ ] OpenGL 3.3 RHI backend (glcorearb loader, no GLEW)
+- [x] OpenGL 3.3 RHI backend: hand-rolled core function loader (zero
+      dependencies), graceful failure when no context is available
+- [x] Device viewport + clear path, frame statistics
+- [ ] GLFW window backend (needs a desktop machine to compile-verify;
+      the CI sandbox has no X11/GLFW dev packages)
 - [ ] Clear-to-color frames in a real window
 - [ ] Frame timing (delta time, FPS counter)
 

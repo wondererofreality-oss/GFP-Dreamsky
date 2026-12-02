@@ -17,6 +17,11 @@ void NullDevice::shutdown() {
     log_info("Null RHI device shut down after ", stats_.frame_index, " frame(s)");
 }
 
+void NullDevice::set_viewport(u32 width, u32 height) {
+    width_ = width;
+    height_ = height;
+}
+
 void NullDevice::begin_frame(Vec4 clear_color) {
     clear_color_ = clear_color;
     stats_.draw_calls = 0;

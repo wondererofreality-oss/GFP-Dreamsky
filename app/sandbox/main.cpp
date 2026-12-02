@@ -1,5 +1,6 @@
 #include <chrono>
 #include <cmath>
+#include <memory>
 
 #include "dreamsky/core/Assert.hpp"
 #include "dreamsky/core/Log.hpp"
@@ -13,6 +14,7 @@ using namespace dreamsky;
 namespace {
 
 constexpr f32 kEpsilon = 1e-4f;
+constexpr u32 kFrameCount = 60;
 
 bool nearly_equal(f32 a, f32 b) { return std::fabs(a - b) <= kEpsilon; }
 
@@ -71,16 +73,32 @@ void self_check_mat() {
                     nearly_equal(composed.z, 3.0f));
 }
 
-void run_frames(Window& window, RenderDevice& device, u32 frame_count) {
+std::unique_ptr<RenderDevice> create_device(const Window& window) {
+    (void)window;
+
+    auto gl_device = RenderDevice::create_opengl(nullptr, nullptr);
+    if (gl_device->initialize()) {
+        return gl_device;
+    }
+    log_info("OpenGL backend unavailable, falling back to null backend");
+
+    auto null_device = RenderDevice::create_null();
+    DREAMSKY_ASSERT(null_device->initialize());
+    return null_device;
+}
+
+void run_frames(Window& window, RenderDevice& device) {
     const auto start = std::chrono::steady_clock::now();
 
-    for (u32 i = 0; i < frame_count; ++i) {
+    device.set_viewport(window.width(), window.height());
+
+    for (u32 i = 0; i < kFrameCount; ++i) {
         window.poll_events();
         if (window.should_close()) {
             break;
         }
 
-        f32 t = static_cast<f32>(i) / static_cast<f32>(frame_count);
+        f32 t = static_cast<f32>(i) / static_cast<f32>(kFrameCount);
         device.begin_frame(Vec4{0.2f * t, 0.3f, 0.5f, 1.0f});
         device.end_frame();
         window.swap_buffers();
@@ -107,10 +125,8 @@ int main() {
     desc.title = "GFP-Dreamsky Sandbox";
     auto window = Window::create(desc);
 
-    auto device = RenderDevice::create_null();
-    DREAMSKY_ASSERT(device->initialize());
-
-    run_frames(*window, *device, 60);
+    auto device = create_device(*window);
+    run_frames(*window, *device);
 
     device->shutdown();
     log_info("Sandbox finished cleanly");

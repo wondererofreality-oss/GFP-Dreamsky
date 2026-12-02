@@ -4,6 +4,8 @@ add_library(dreamsky_engine STATIC
     math/src/Mat.cpp
     platform/src/HeadlessWindow.cpp
     rhi/src/NullDevice.cpp
+    rhi/src/GLDevice.cpp
+    rhi/src/gl33/Loader.cpp
 )
 
 set(DREAMSKY_MODULE_INCLUDE_DIRS
